@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Tableau de bord personnel de suivi CPGE MPSI, hors ligne et sans API.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>MPSI Academic OS</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#26364f;--txt:#edf3fb;--muted:#9aabc2;--accent:#8bb8ff;--green:#5bd49a;--yellow:#f2c66d;--red:#f08a8a;--shadow:0 12px 35px #0003}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101a2b 55%,#0c1422);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:#0b1220eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#79aaff,#8bdbbf);display:grid;place-items:center;color:#102036;font-weight:900}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:1px}
+.header-actions{display:flex;gap:8px}.btn,.iconbtn{border:1px solid var(--line);background:var(--panel2);color:var(--txt);border-radius:11px;padding:9px 12px}.btn.primary{background:#dceaff;color:#13243b;border-color:#dceaff;font-weight:750}.btn.danger{color:var(--red)}.iconbtn{padding:8px 10px}
+main{max-width:1200px;margin:auto;padding:22px 18px 100px}.page{display:none}.page.active{display:block}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800}.page-title{font-size:clamp(25px,4vw,34px);margin:3px 0 4px;letter-spacing:-.8px}.sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;gap:14px}.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}.card{background:linear-gradient(145deg,#142137,#111c2e);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:var(--shadow)}.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:29px;font-weight:800;letter-spacing:-1px;margin:5px 0}.stat-foot{font-size:11px;color:var(--muted)}.two{grid-template-columns:1.25fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.section-head h2{font-size:17px;margin:0}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.progress{height:8px;border-radius:20px;background:#26364b;overflow:hidden}.progress>span{display:block;height:100%;background:linear-gradient(90deg,#7baaff,#63d4a1);border-radius:20px}
+.subject-row,.list-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #26364f}.subject-row:last-child,.list-row:last-child{border:0}.subject-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}.grow{flex:1;min-width:0}.pill{display:inline-flex;align-items:center;border:1px solid var(--line);background:#1a2940;color:#c9d8ec;border-radius:99px;padding:3px 9px;font-size:11px;white-space:nowrap}.pill.green{color:var(--green);border-color:#285b4b}.pill.yellow{color:var(--yellow);border-color:#66552d}.pill.red{color:var(--red);border-color:#673b45}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toolbar>*{flex:0 0 auto}
+input,select,textarea{background:#0c1728;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 11px;width:100%;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}textarea{min-height:80px;resize:vertical}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:650}.field.full{grid-column:1/-1}.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
+.tag{font-size:11px;border-radius:6px;padding:3px 7px;background:#22334d;color:#cfe0f5}.actions{display:flex;gap:6px}.textbtn{border:0;background:transparent;color:var(--accent);padding:4px 5px;font-size:12px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#0b1220f2;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 5px calc(8px + env(safe-area-inset-bottom));overflow-x:auto}.navbtn{border:0;background:transparent;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:54px;padding:5px}.navbtn span:first-child{font-size:19px}.navbtn.active{color:#a9caff}
+.modal{position:fixed;inset:0;background:#0009;z-index:40;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal.open{display:flex}.modal-box{background:#111c2e;border:1px solid var(--line);border-radius:20px 20px 14px 14px;padding:20px;width:min(650px,100%);max-height:90vh;overflow:auto;box-shadow:var(--shadow)}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modal-head h2{margin:0;font-size:19px}
+.chart{display:flex;align-items:end;gap:9px;height:150px;padding:12px 4px 0}.barwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px}.bar{width:min(34px,80%);min-height:2px;border-radius:6px 6px 2px 2px;background:linear-gradient(#8bb8ff,#5bd49a)}.barlabel{font-size:10px;color:var(--muted)}.barval{font-size:10px;color:#dbe7f7}
+.notice{background:#172a3a;border:1px solid #294b5a;color:#b9d8df;border-radius:12px;padding:12px;font-size:12px;margin:12px 0}.checkline{display:flex;gap:9px;align-items:center}.checkline input{width:auto}
+@media(max-width:760px){main{padding:18px 13px 105px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.three{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.header-actions .btn span{display:none}.card{padding:15px}.page-title{font-size:27px}}
+@media(min-width:900px){.bottom-nav{top:62px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:auto;border:1px solid var(--line);border-radius:0 0 14px 14px;padding:5px 14px}.navbtn{flex-direction:row;font-size:12px;min-width:auto;padding:7px 10px}main{padding-top:76px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">M</div><div>MPSI ACADEMIC OS<small>PERSONAL CPGE TRACKER</small></div></div>
+ <div class="header-actions"><button class="btn" id="installBtn" hidden>＋ Installer</button><button class="iconbtn" id="exportBtn" title="Sauvegarder">↥</button><button class="iconbtn" id="importBtn" title="Restaurer">↧</button></div>
+</header>
+<main>
+<section class="page active" id="dashboard">
+ <div class="eyebrow" id="todayLabel">TABLEAU DE BORD</div><h1 class="page-title">Vue d'ensemble</h1><p class="sub" id="greeting">Ton trimestre, organisé avec méthode.</p>
+ <div class="grid stats-grid">
+  <div class="card"><div class="stat-label">Heures travaillées</div><div class="stat-value" id="statHours">0h</div><div class="stat-foot">Temps réellement enregistré</div></div>
+  <div class="card"><div class="stat-label">Cours maîtrisés</div><div class="stat-value" id="statCourses">0%</div><div class="stat-foot" id="courseCount">0 / 0 cours</div></div>
+  <div class="card"><div class="stat-label">Travaux terminés</div><div class="stat-value" id="statTasks">0</div><div class="stat-foot" id="taskCount">TD, DM, DS et problèmes</div></div>
+  <div class="card"><div class="stat-label">Régularité</div><div class="stat-value" id="statDays">0 j</div><div class="stat-foot">Jours avec travail enregistré</div></div>
+ </div>
+ <div class="grid two">
+  <div class="card"><div class="section-head" style="margin-top:0"><h2>Progression par matière</h2><span class="small">Cours maîtrisés</span></div><div id="subjectProgress"></div></div>
+  <div class="card"><div class="section-head" style="margin-top:0"><h2>À faire en priorité</h2><button class="textbtn" data-go="tasks">Tout voir →</button></div><div id="priorityList"></div></div>
+ </div>
+ <div class="grid two">
+  <div class="card"><div class="section-head" style="margin-top:0"><h2>Temps de travail — 7 jours</h2><span class="small">Heures</span></div><div class="chart" id="weeklyChart"></div></div>
+  <div class="card"><div class="section-head" style="margin-top:0"><h2>Prochaines échéances</h2><button class="textbtn" data-go="calendar">Calendrier →</button></div><div id="upcoming"></div></div>
+ </div>
+ <div class="notice">Conseil : enregistre le temps réellement travaillé dans le journal quotidien. Les statistiques se mettent à jour automatiquement.</div>
+</section>
+
+<section class="page" id="programme">
+ <div class="eyebrow">ORGANISATION DU TRIMESTRE</div><h1 class="page-title">Programme</h1><p class="sub">Définis les périodes, les objectifs et les matières de ton trimestre.</p>
+ <div class="card">
+  <div class="section-head" style="margin-top:0"><h2>Paramètres du trimestre</h2></div>
+  <div class="form-grid">
+   <div class="field"><label>Nom de la période</label><input id="termName" placeholder="Trimestre 1"></div>
+   <div class="field"><label>Année scolaire</label><input id="schoolYear" placeholder="2026–2027"></div>
+   <div class="field"><label>Date de début</label><input type="date" id="termStart"></div>
+   <div class="field"><label>Date de fin</label><input type="date" id="termEnd"></div>
+  </div><div class="form-actions"><button class="btn primary" id="saveTerm">Enregistrer la période</button></div>
+ </div>
+ <div class="section-head"><h2>Matières</h2><button class="btn primary" id="addSubject">＋ Ajouter</button></div>
+ <div class="card" id="subjectsList"></div>
+ <div class="section-head"><h2>Objectifs du trimestre</h2><button class="btn primary" id="addGoal">＋ Ajouter un objectif</button></div>
+ <div class="card" id="goalsList"></div>
+</section>
+
+<section class="page" id="courses">
+ <div class="eyebrow">CONNAISSANCES ET AVANCEMENT</div><h1 class="page-title">Cours & chapitres</h1><p class="sub">Suis ce qui est fait, en cours, à réviser ou encore à apprendre.</p>
+ <div class="toolbar"><select id="courseFilter"><option value="all">Toutes les matières</option></select><select id="courseStatus"><option value="all">Tous les statuts</option><option value="todo">À faire</option><option value="progress">En cours</option><option value="review">À réviser</option><option value="done">Maîtrisé</option></select><button class="btn primary" id="addCourse">＋ Ajouter un cours</button></div>
+ <div class="card" style="margin-top:14px"><div class="table-wrap"><table><thead><tr><th>Matière / chapitre</th><th>Statut</th><th>Dernière révision</th><th>Actions</th></tr></thead><tbody id="coursesTable"></tbody></table></div></div>
+</section>
+
+<section class="page" id="tasks">
+ <div class="eyebrow">TRAVAUX ET ENTRAÎNEMENT</div><h1 class="page-title">TD, DM & problèmes</h1><p class="sub">Un suivi distinct des cours : progression, échéances et résultats question par question.</p>
+ <div class="toolbar"><select id="taskTypeFilter"><option value="all">Tous les types</option><option>TD</option><option>DM</option><option>DS</option><option>Khôlle</option><option>Problème</option><option>Autre</option></select><select id="taskSubjectFilter"><option value="all">Toutes les matières</option></select><button class="btn primary" id="addTask">＋ Ajouter un travail</button></div>
+ <div id="tasksList" style="margin-top:14px"></div>
+</section>
+
+<section class="page" id="journal">
+ <div class="eyebrow">SUIVI QUOTIDIEN</div><h1 class="page-title">Journal de travail</h1><p class="sub">Enregistre les minutes réellement consacrées et ce que tu as accompli.</p>
+ <div class="card">
+  <div class="section-head" style="margin-top:0"><h2>Nouvelle séance</h2></div>
+  <form id="sessionForm" class="form-grid">
+   <div class="field"><label>Date</label><input type="date" id="sessionDate" required></div>
+   <div class="field"><label>Matière</label><select id="sessionSubject"></select></div>
+   <div class="field"><label>Durée réelle (minutes)</label><input type="number" id="sessionMinutes" min="1" placeholder="105" required></div>
+   <div class="field"><label>Type de séance</label><select id="sessionKind"><option>Cours</option><option>TD</option><option>Problème</option><option>DM</option><option>DS</option><option>Révision</option><option>Autre</option></select></div>
+   <div class="field full"><label>Travail effectué / notions étudiées</label><textarea id="sessionNote" placeholder="Ex. : limites — exercices 4 à 8, démonstration du TVI..."></textarea></div>
+   <div class="field full"><label>Difficultés / erreurs à reprendre</label><textarea id="sessionErrors" placeholder="Questions bloquées, erreurs de calcul, notions fragiles..."></textarea></div>
+   <div class="field full form-actions"><button class="btn primary" type="submit">Enregistrer la séance</button></div>
+  </form>
+ </div>
+ <div class="section-head"><h2>Historique des séances</h2><span class="small" id="sessionTotal"></span></div><div class="card" id="sessionsList"></div>
+</section>
+
+
+<section class="page" id="weekly">
+ <div class="eyebrow">PLANIFICATION ET EXÉCUTION</div><h1 class="page-title">Vue hebdomadaire</h1><p class="sub">Compare ce que tu avais prévu avec le travail réellement effectué chaque jour.</p>
+ <div class="card">
+  <div class="toolbar" style="justify-content:space-between">
+   <button class="btn" id="weekPrev">← Semaine précédente</button>
+   <b id="weekLabel">Semaine</b>
+   <button class="btn" id="weekNext">Semaine suivante →</button>
+   <button class="btn" id="weekToday">Cette semaine</button>
+  </div>
+ </div>
+ <div class="grid stats-grid">
+  <div class="card"><div class="stat-label">Temps prévu</div><div class="stat-value" id="weekPlanned">0h</div></div>
+  <div class="card"><div class="stat-label">Temps réalisé</div><div class="stat-value" id="weekActual">0h</div></div>
+  <div class="card"><div class="stat-label">Séances effectuées</div><div class="stat-value" id="weekSessions">0</div></div>
+  <div class="card"><div class="stat-label">Objectifs cochés</div><div class="stat-value" id="weekDone">0/0</div></div>
+ </div>
+ <div class="card">
+  <div class="section-head" style="margin-top:0"><h2>Ajouter un objectif à la semaine</h2></div>
+  <form id="planForm" class="form-grid">
+   <div class="field"><label>Date</label><input type="date" id="planDate" required></div>
+   <div class="field"><label>Matière</label><select id="planSubject"></select></div>
+   <div class="field"><label>Travail prévu</label><input id="planTitle" required placeholder="Ex. : TD limites, exercices 1 à 5"></div>
+   <div class="field"><label>Durée prévue (minutes)</label><input type="number" id="planMinutes" min="1" placeholder="120" required></div>
+   <div class="field full"><label>Notes (facultatif)</label><input id="planNote" placeholder="Objectif précis, pages, exercices..."></div>
+   <div class="field full form-actions"><button class="btn primary" type="submit">＋ Ajouter à la semaine</button></div>
+  </form>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <div class="section-head" style="margin-top:0"><h2>Objectifs de la semaine</h2><span class="small">Reliés aux objectifs du trimestre si souhaité</span></div>
+  <form id="weekGoalForm" class="form-grid">
+   <div class="field"><label>Objectif hebdomadaire</label><input id="weekGoalTitle" required placeholder="Ex. : maîtriser les limites et continuité"></div>
+   <div class="field"><label>Matière</label><select id="weekGoalSubject"></select></div>
+   <div class="field full"><label>Objectif du trimestre associé (facultatif)</label><select id="weekGoalParent"><option value="">Aucun lien</option></select></div>
+   <div class="field full form-actions"><button class="btn primary" type="submit">＋ Ajouter l'objectif</button></div>
+  </form>
+  <div id="weekGoalsList"></div>
+ </div>
+ <div class="section-head"><h2>Programme jour par jour</h2><div class="toolbar"><span class="small">Prévu / réalisé</span><button class="btn" id="carryWeek">Reporter les tâches non terminées →</button></div></div>
+ <div id="weekDays" class="grid"></div>
+</section>
+
+<section class="page" id="periods">
+ <div class="eyebrow">VUE D'ENSEMBLE DES PÉRIODES</div><h1 class="page-title">Demi-trimestre & trimestre</h1><p class="sub">Observe l'évolution de ton travail sur la première moitié, la seconde moitié et l'ensemble du trimestre.</p>
+ <div class="card">
+  <div class="section-head" style="margin-top:0"><h2>Découpage de la période</h2><span class="small" id="periodDates"></span></div>
+  <div class="grid three" id="periodCards"></div>
+  <p class="small" style="margin-bottom:0">Le demi-trimestre est calculé automatiquement à partir des dates de début et de fin définies dans Programme. Si les dates ne sont pas renseignées, les statistiques de période ne peuvent pas être calculées.</p>
+ </div>
+ <div class="section-head"><h2>Comparaison des périodes</h2></div>
+ <div class="card table-wrap"><table><thead><tr><th>Indicateur</th><th>1er demi-trimestre</th><th>2e demi-trimestre</th><th>Trimestre entier</th></tr></thead><tbody id="periodTable"></tbody></table></div>
+ <div class="section-head"><h2>Évaluations manuelles des travaux</h2><span class="small">Couleurs choisies par toi</span></div>
+ <div class="card" id="periodRatings"></div>
+</section>
+
+<section class="page" id="calendar">
+ <div class="eyebrow">ÉCHÉANCES ET RENDEZ-VOUS</div><h1 class="page-title">Calendrier</h1><p class="sub">Centralise DS, khôlles, DM à rendre, contrôles et dates importantes.</p>
+ <div class="card">
+  <form id="eventForm" class="form-grid">
+   <div class="field"><label>Intitulé</label><input id="eventTitle" required placeholder="DS de mathématiques"></div>
+   <div class="field"><label>Type</label><select id="eventType"><option>DS</option><option>Khôlle</option><option>DM à rendre</option><option>Échéance</option><option>Autre</option></select></div>
+   <div class="field"><label>Date</label><input type="date" id="eventDate" required></div>
+   <div class="field"><label>Matière</label><select id="eventSubject"></select></div>
+   <div class="field full"><label>Notes</label><textarea id="eventNote" placeholder="Chapitres concernés, préparation..."></textarea></div>
+   <div class="field full form-actions"><button class="btn primary" type="submit">＋ Ajouter au calendrier</button></div>
+  </form>
+ </div>
+ <div class="section-head"><h2>Événements à venir</h2></div><div class="card" id="eventsList"></div>
+</section>
+
+<section class="page" id="stats">
+ <div class="eyebrow">MESURE ET ANALYSE</div><h1 class="page-title">Statistiques</h1><p class="sub">Analyse ta progression sur la période sélectionnée.</p>
+ <div class="grid stats-grid">
+  <div class="card"><div class="stat-label">Temps total</div><div class="stat-value" id="sHours">0h</div></div>
+  <div class="card"><div class="stat-label">Moyenne / jour actif</div><div class="stat-value" id="sAverage">0h</div></div>
+  <div class="card"><div class="stat-label">Travaux enregistrés</div><div class="stat-value" id="sWork">0</div></div>
+  <div class="card"><div class="stat-label">Questions traitées</div><div class="stat-value" id="sQuestions">0</div></div>
+ </div>
+ <div class="grid two">
+  <div class="card"><div class="section-head" style="margin-top:0"><h2>Répartition du temps par matière</h2></div><div id="subjectHours"></div></div>
+  <div class="card"><div class="section-head" style="margin-top:0"><h2>Résultats des questions</h2></div><div id="questionStats"></div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="section-head" style="margin-top:0"><h2>Progression des cours</h2></div><div id="courseStats"></div></div>
+</section>
+</main>
+
+<nav class="bottom-nav">
+ <button class="navbtn active" data-page="dashboard"><span>⌂</span>Accueil</button>
+ <button class="navbtn" data-page="programme"><span>▦</span>Programme</button>
+ <button class="navbtn" data-page="courses"><span>▤</span>Cours</button>
+ <button class="navbtn" data-page="tasks"><span>✓</span>Travaux</button>
+ <button class="navbtn" data-page="journal"><span>◷</span>Journal</button>
+ <button class="navbtn" data-page="weekly"><span>▦</span>Semaine</button>
+ <button class="navbtn" data-page="calendar"><span>▣</span>Agenda</button>
+ <button class="navbtn" data-page="periods"><span>◫</span>Périodes</button>
+ <button class="navbtn" data-page="stats"><span>▥</span>Stats</button>
+</nav>
+
+<div class="modal" id="modal"><div class="modal-box"><div class="modal-head"><h2 id="modalTitle">Ajouter</h2><button class="iconbtn" id="closeModal">✕</button></div><div id="modalContent"></div></div></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script>
+const KEY='mpsi_academic_os_v1';
+const defaults={
+ term:{name:'Trimestre 1',year:'2026–2027',start:'',end:''},
+ subjects:['Mathématiques','Physique','Chimie','Informatique','Sciences de l’ingénieur','Français','Anglais','Philosophie','TIPE'].map((name,i)=>({id:'s'+i,name})),
+ courses:[],tasks:[],sessions:[],events:[],goals:[],plans:[],weekGoals:[]
+};
+let data=load();
+function load(){try{let x={...structuredClone(defaults),...JSON.parse(localStorage.getItem(KEY)||'{}')};['subjects','courses','tasks','sessions','events','goals','plans','weekGoals'].forEach(k=>{if(!Array.isArray(x[k]))x[k]=[]});return x}catch(e){return structuredClone(defaults)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtDate(d){if(!d)return '—';return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'})}
+function mins(m){let h=Math.floor(m/60),r=m%60;return h?`${h}h${r?String(r).padStart(2,'0'):''}`:`${r} min`}
+function subjectName(id){return data.subjects.find(s=>s.id===id)?.name||'Sans matière'}
+function statusLabel(s){return ({todo:'À faire',progress:'En cours',review:'À réviser',done:'Maîtrisé',planned:'À commencer',finished:'Terminé'})[s]||s}
+function pill(s){let cls=({done:'green',finished:'green',progress:'yellow',review:'yellow',todo:'red',planned:''})[s]||'';return `<span class="pill ${cls}">${statusLabel(s)}</span>`}
+function setOptions(id,includeAll=false){let el=document.getElementById(id);if(!el)return;let val=el.value;el.innerHTML=(includeAll?'<option value="all">Toutes les matières</option>':'')+data.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');if([...el.options].some(o=>o.value===val))el.value=val}
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo(0,0);renderAll()}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+document.addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+function openModal(title,html,onSave){document.getElementById('modalTitle').textContent=title;document.getElementById('modalContent').innerHTML=html;document.getElementById('modal').classList.add('open');document.getElementById('modalContent').querySelector('[data-save]')?.addEventListener('click',()=>{if(onSave())document.getElementById('modal').classList.remove('open')})}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('closeModal').onclick=closeModal;document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function field(label,html,full=false){return `<div class="field ${full?'full':''}"><label>${label}</label>${html}</div>`}
+function addSubject(){openModal('Ajouter une matière',`<div class="field"><label>Nom de la matière</label><input id="newSubject" placeholder="Ex. : Économie"></div><div class="form-actions"><button class="btn primary" data-save>Ajouter</button></div>`,()=>{let n=document.getElementById('newSubject').value.trim();if(!n)return false;data.subjects.push({id:uid(),name:n});save();return true})}
+document.getElementById('addSubject').onclick=addSubject;
+function addCourse(c=null){let isEdit=!!c;openModal(isEdit?'Modifier le cours':'Ajouter un cours',`<div class="form-grid">${field('Matière',`<select id="mSub">${data.subjects.map(s=>`<option value="${s.id}" ${c?.subject===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`)}${field('Nom du chapitre / cours',`<input id="mTitle" value="${esc(c?.title||'')}" placeholder="Ex. : Limites et continuité">`)}${field('Statut',`<select id="mStatus">${[['todo','À faire'],['progress','En cours'],['review','À réviser'],['done','Maîtrisé']].map(([v,l])=>`<option value="${v}" ${c?.status===v?'selected':''}>${l}</option>`).join('')}</select>`)}${field('Dernière révision',`<input type="date" id="mDate" value="${c?.reviewDate||''}">`)}</div><div class="form-actions"><button class="btn primary" data-save>Enregistrer</button></div>`,()=>{let title=document.getElementById('mTitle').value.trim();if(!title)return false;let obj={id:c?.id||uid(),subject:document.getElementById('mSub').value,title,status:document.getElementById('mStatus').value,reviewDate:document.getElementById('mDate').value};if(isEdit)data.courses=data.courses.map(x=>x.id===c.id?obj:x);else data.courses.push(obj);save();return true})}
+document.getElementById('addCourse').onclick=()=>addCourse();
+function deleteItem(arr,id){if(confirm('Supprimer cet élément ?')){data[arr]=data[arr].filter(x=>x.id!==id);save()}}
+function renderCourses(){let f=document.getElementById('courseFilter').value,st=document.getElementById('courseStatus').value;let rows=data.courses.filter(c=>(f==='all'||c.subject===f)&&(st==='all'||c.status===st));document.getElementById('coursesTable').innerHTML=rows.length?rows.map(c=>`<tr><td><b>${esc(c.title)}</b><div class="small">${esc(subjectName(c.subject))}</div></td><td>${pill(c.status)}</td><td>${fmtDate(c.reviewDate)}</td><td><div class="actions"><button class="textbtn" data-edit-course="${c.id}">Modifier</button><button class="textbtn" data-del-course="${c.id}">Supprimer</button></div></td></tr>`).join(''):`<tr><td colspan="4"><div class="empty">Aucun cours enregistré. Ajoute tes chapitres pour commencer.</div></td></tr>`}
+document.getElementById('courseFilter').onchange=renderCourses;document.getElementById('courseStatus').onchange=renderCourses;
+document.getElementById('coursesTable').addEventListener('click',e=>{let a=e.target.closest('[data-edit-course]'),d=e.target.closest('[data-del-course]');if(a)addCourse(data.courses.find(c=>c.id===a.dataset.editCourse));if(d)deleteItem('courses',d.dataset.delCourse)});
+function addTask(t=null){let edit=!!t;openModal(edit?'Modifier le travail':'Ajouter un travail',`<div class="form-grid">${field('Type',`<select id="tType">${['TD','DM','DS','Khôlle','Problème','Autre'].map(x=>`<option ${t?.type===x?'selected':''}>${x}</option>`).join('')}</select>`)}${field('Matière',`<select id="tSub">${data.subjects.map(s=>`<option value="${s.id}" ${t?.subject===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`)}${field('Titre',`<input id="tTitle" value="${esc(t?.title||'')}" placeholder="Ex. : TD limites et continuité">`)}${field('Échéance',`<input type="date" id="tDue" value="${t?.due||''}">`)}${field('Statut',`<select id="tStatus">${[['todo','À faire'],['progress','En cours'],['done','Terminé']].map(([v,l])=>`<option value="${v}" ${t?.status===v?'selected':''}>${l}</option>`).join('')}</select>`)}${field('Nombre total de questions',`<input type="number" min="0" id="tTotal" value="${t?.total??''}" placeholder="Ex. : 24">`)}${field('Réussies seul (vert)',`<input type="number" min="0" id="tCorrect" value="${t?.correct??0}">`)}${field('Avec aide (jaune)',`<input type="number" min="0" id="tHelp" value="${t?.help??0}">`)}${field('Non su / non résolu',`<input type="number" min="0" id="tUnknown" value="${t?.unknown??0}">`)}${field('Évaluation personnelle',`<select id="tRating"><option value="">Non évalué</option><option value="green" ${t?.rating==='green'?'selected':''}>Vert — Impeccable</option><option value="yellow" ${t?.rating==='yellow'?'selected':''}>Jaune — Pas mal à bien</option><option value="red" ${t?.rating==='red'?'selected':''}>Rouge — Beaucoup d’amélioration nécessaire</option></select>`,true)}${field('Notes',`<textarea id="tNotes" placeholder="Questions difficiles, bilan...">${esc(t?.notes||'')}</textarea>`,true)}</div><div class="form-actions"><button class="btn primary" data-save>Enregistrer</button></div>`,()=>{let title=document.getElementById('tTitle').value.trim();if(!title)return false;let obj={id:t?.id||uid(),type:document.getElementById('tType').value,subject:document.getElementById('tSub').value,title,due:document.getElementById('tDue').value,status:document.getElementById('tStatus').value,total:+document.getElementById('tTotal').value||0,correct:+document.getElementById('tCorrect').value||0,help:+document.getElementById('tHelp').value||0,unknown:+document.getElementById('tUnknown').value||0,rating:document.getElementById('tRating').value,notes:document.getElementById('tNotes').value};if(obj.total&&obj.correct+obj.help+obj.unknown>obj.total){alert('Le nombre de questions classées dépasse le total.');return false}if(edit)data.tasks=data.tasks.map(x=>x.id===t.id?obj:x);else data.tasks.push(obj);save();return true})}
+document.getElementById('addTask').onclick=()=>addTask();
+function renderTasks(){let type=document.getElementById('taskTypeFilter').value,sub=document.getElementById('taskSubjectFilter').value;let list=data.tasks.filter(t=>(type==='all'||t.type===type)&&(sub==='all'||t.subject===sub)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));document.getElementById('tasksList').innerHTML=list.length?list.map(t=>{let total=t.total||0,classified=t.correct+t.help+t.unknown;return `<div class="card" style="margin-bottom:12px"><div class="section-head" style="margin:0 0 8px"><div class="grow"><span class="tag">${esc(t.type)}</span> <b>${esc(t.title)}</b><div class="small">${esc(subjectName(t.subject))} · ${t.due?'Échéance : '+fmtDate(t.due):'Sans échéance'}</div></div>${pill(t.status)} ${t.rating?`<span class="pill ${t.rating==='green'?'green':t.rating==='yellow'?'yellow':'red'}">${t.rating==='green'?'● Impeccable':t.rating==='yellow'?'● Pas mal à bien':'● À améliorer'}</span>`:''}</div>${total?`<div class="progress"><span style="width:${Math.min(100,classified/total*100)}%"></span></div><div class="small" style="margin-top:7px">${classified}/${total} questions classées · <span style="color:var(--green)">● ${t.correct} seul</span> · <span style="color:var(--yellow)">● ${t.help} aidé</span> · <span style="color:var(--red)">● ${t.unknown} non su</span></div>`:''}${t.notes?`<p class="small">${esc(t.notes)}</p>`:''}<div class="actions" style="justify-content:flex-end"><button class="textbtn" data-edit-task="${t.id}">Modifier</button><button class="textbtn" data-del-task="${t.id}">Supprimer</button></div></div>`}).join(''):'<div class="empty">Aucun travail. Ajoute un TD, un DM, un DS ou un problème.'}
+document.getElementById('taskTypeFilter').onchange=renderTasks;document.getElementById('taskSubjectFilter').onchange=renderTasks;
+document.getElementById('tasksList').addEventListener('click',e=>{let a=e.target.closest('[data-edit-task]'),d=e.target.closest('[data-del-task]');if(a)addTask(data.tasks.find(t=>t.id===a.dataset.editTask));if(d)deleteItem('tasks',d.dataset.delTask)});
+document.getElementById('sessionDate').value=new Date().toISOString().slice(0,10);document.getElementById('eventDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('sessionForm').onsubmit=e=>{e.preventDefault();data.sessions.push({id:uid(),date:document.getElementById('sessionDate').value,subject:document.getElementById('sessionSubject').value,minutes:+document.getElementById('sessionMinutes').value,kind:document.getElementById('sessionKind').value,note:document.getElementById('sessionNote').value,errors:document.getElementById('sessionErrors').value});e.target.reset();document.getElementById('sessionDate').value=new Date().toISOString().slice(0,10);save()};
+function renderSessions(){let list=[...data.sessions].sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('sessionTotal').textContent=list.length+' séances';document.getElementById('sessionsList').innerHTML=list.length?list.map(s=>`<div class="list-row"><div class="grow"><b>${esc(subjectName(s.subject))} · ${esc(s.kind)}</b><div class="small">${fmtDate(s.date)} · ${mins(s.minutes)}</div>${s.note?`<div class="small">${esc(s.note)}</div>`:''}${s.errors?`<div class="small" style="color:var(--yellow)">À reprendre : ${esc(s.errors)}</div>`:''}</div><button class="textbtn" data-del-session="${s.id}">Supprimer</button></div>`).join(''):'<div class="empty">Aucune séance enregistrée pour le moment.</div>'}
+document.getElementById('sessionsList').addEventListener('click',e=>{let d=e.target.closest('[data-del-session]');if(d)deleteItem('sessions',d.dataset.delSession)});
+document.getElementById('eventForm').onsubmit=e=>{e.preventDefault();data.events.push({id:uid(),title:document.getElementById('eventTitle').value,type:document.getElementById('eventType').value,date:document.getElementById('eventDate').value,subject:document.getElementById('eventSubject').value,note:document.getElementById('eventNote').value});e.target.reset();document.getElementById('eventDate').value=new Date().toISOString().slice(0,10);save()};
+function renderEvents(){let list=[...data.events].sort((a,b)=>a.date.localeCompare(b.date));document.getElementById('eventsList').innerHTML=list.length?list.map(ev=>`<div class="list-row"><div class="grow"><span class="tag">${esc(ev.type)}</span> <b>${esc(ev.title)}</b><div class="small">${fmtDate(ev.date)} · ${esc(subjectName(ev.subject))}</div>${ev.note?`<div class="small">${esc(ev.note)}</div>`:''}</div><button class="textbtn" data-del-event="${ev.id}">Supprimer</button></div>`).join(''):'<div class="empty">Aucune échéance enregistrée.</div>'}
+document.getElementById('eventsList').addEventListener('click',e=>{let d=e.target.closest('[data-del-event]');if(d)deleteItem('events',d.dataset.delEvent)});
+document.getElementById('saveTerm').onclick=()=>{data.term={name:document.getElementById('termName').value,year:document.getElementById('schoolYear').value,start:document.getElementById('termStart').value,end:document.getElementById('termEnd').value};save();alert('Période enregistrée.')};
+document.getElementById('addGoal').onclick=()=>openModal('Ajouter un objectif',`<div class="field"><label>Objectif</label><input id="goalTitle" placeholder="Ex. : maîtriser les suites"></div><div class="field" style="margin-top:10px"><label>Matière</label><select id="goalSub">${data.subjects.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div><div class="form-actions"><button class="btn primary" data-save>Ajouter</button></div>`,()=>{let title=document.getElementById('goalTitle').value.trim();if(!title)return false;data.goals.push({id:uid(),title,subject:document.getElementById('goalSub').value,done:false});save();return true});
+function renderProgramme(){let t=data.term;['termName','schoolYear','termStart','termEnd'].forEach((id,i)=>document.getElementById(id).value=[t.name,t.year,t.start,t.end][i]||'');document.getElementById('subjectsList').innerHTML=data.subjects.map(s=>`<div class="list-row"><div class="subject-dot"></div><div class="grow">${esc(s.name)}</div><button class="textbtn" data-rename-sub="${s.id}">Renommer</button><button class="textbtn" data-del-sub="${s.id}">Supprimer</button></div>`).join('');document.getElementById('goalsList').innerHTML=data.goals.length?data.goals.map(g=>`<div class="list-row"><label class="checkline grow"><input type="checkbox" data-goal="${g.id}" ${g.done?'checked':''}> <span>${esc(g.title)} <span class="small">· ${esc(subjectName(g.subject))}</span></span></label><button class="textbtn" data-del-goal="${g.id}">Supprimer</button></div>`).join(''):'<div class="empty">Ajoute des objectifs mesurables pour le trimestre.</div>'}
+document.getElementById('subjectsList').addEventListener('click',e=>{let r=e.target.closest('[data-rename-sub]'),d=e.target.closest('[data-del-sub]');if(r){let s=data.subjects.find(x=>x.id===r.dataset.renameSub),n=prompt('Nouveau nom :',s.name);if(n?.trim()){s.name=n.trim();save()}}if(d){if(data.subjects.length<=1){alert('Il faut conserver au moins une matière.');return}if(confirm('Supprimer cette matière ? Les éléments existants seront conservés mais sans matière associée.')){data.subjects=data.subjects.filter(x=>x.id!==d.dataset.delSub);save()}}});
+document.getElementById('goalsList').addEventListener('change',e=>{let c=e.target.closest('[data-goal]');if(c){let g=data.goals.find(x=>x.id===c.dataset.goal);g.done=c.checked;save()}});
+document.getElementById('goalsList').addEventListener('click',e=>{let d=e.target.closest('[data-del-goal]');if(d)deleteItem('goals',d.dataset.delGoal)});
+function hoursTotal(sessions){return sessions.reduce((n,s)=>n+(+s.minutes||0),0)}
+function renderDashboard(){let total=hoursTotal(data.sessions),done=data.courses.filter(c=>c.status==='done').length;document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();document.getElementById('greeting').textContent=(data.term.name||'Trimestre')+' · '+(data.term.year||'')+' — avance régulièrement, mesure tes progrès.';document.getElementById('statHours').textContent=mins(total);document.getElementById('statCourses').textContent=(data.courses.length?Math.round(done/data.courses.length*100):0)+'%';document.getElementById('courseCount').textContent=`${done} / ${data.courses.length} cours maîtrisés`;document.getElementById('statTasks').textContent=data.tasks.filter(t=>t.status==='done').length;document.getElementById('taskCount').textContent=`${data.tasks.length} travaux enregistrés`;document.getElementById('statDays').textContent=new Set(data.sessions.map(s=>s.date)).size+' j';
+document.getElementById('subjectProgress').innerHTML=data.subjects.map(s=>{let cs=data.courses.filter(c=>c.subject===s.id),d=cs.filter(c=>c.status==='done').length,p=cs.length?Math.round(d/cs.length*100):0;return `<div class="subject-row"><div class="grow"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(s.name)}</b><span class="small">${d}/${cs.length}</span></div><div class="progress" style="margin-top:7px"><span style="width:${p}%"></span></div></div><span class="small">${p}%</span></div>`}).join('');
+let pri=data.tasks.filter(t=>t.status!=='done').sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,5);document.getElementById('priorityList').innerHTML=pri.length?pri.map(t=>`<div class="list-row"><div class="grow"><b>${esc(t.title)}</b><div class="small">${esc(subjectName(t.subject))} · ${t.due?fmtDate(t.due):'Sans date'}</div></div>${pill(t.status)}</div>`).join(''):'<div class="empty">Aucune priorité en attente.</div>';
+let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let iso=d.toISOString().slice(0,10),m=data.sessions.filter(s=>s.date===iso).reduce((n,s)=>n+s.minutes,0);days.push({label:d.toLocaleDateString('fr-FR',{weekday:'short'}),h:m/60})}let max=Math.max(1,...days.map(x=>x.h));document.getElementById('weeklyChart').innerHTML=days.map(x=>`<div class="barwrap"><div class="barval">${x.h?x.h.toFixed(1):''}</div><div class="bar" style="height:${Math.max(2,x.h/max*105)}px"></div><div class="barlabel">${x.label}</div></div>`).join('');
+let up=[...data.events].filter(e=>e.date>=new Date().toISOString().slice(0,10)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);document.getElementById('upcoming').innerHTML=up.length?up.map(e=>`<div class="list-row"><div class="grow"><b>${esc(e.title)}</b><div class="small">${fmtDate(e.date)} · ${esc(e.type)}</div></div></div>`).join(''):'<div class="empty">Aucune échéance à venir.</div>'}
+function renderStats(){let total=hoursTotal(data.sessions),days=new Set(data.sessions.map(s=>s.date)).size,qs=data.tasks.reduce((n,t)=>n+t.total,0),c=data.tasks.reduce((n,t)=>n+t.correct+t.help+t.unknown,0);document.getElementById('sHours').textContent=mins(total);document.getElementById('sAverage').textContent=mins(days?Math.round(total/days):0);document.getElementById('sWork').textContent=data.tasks.length;document.getElementById('sQuestions').textContent=c+'/'+qs;document.getElementById('subjectHours').innerHTML=data.subjects.map(s=>{let m=data.sessions.filter(x=>x.subject===s.id).reduce((n,x)=>n+x.minutes,0);return `<div class="subject-row"><div class="grow"><div style="display:flex;justify-content:space-between"><b>${esc(s.name)}</b><span class="small">${mins(m)}</span></div><div class="progress" style="margin-top:6px"><span style="width:${total?m/total*100:0}%"></span></div></div></div>`}).join('');let correct=data.tasks.reduce((n,t)=>n+t.correct,0),help=data.tasks.reduce((n,t)=>n+t.help,0),unknown=data.tasks.reduce((n,t)=>n+t.unknown,0),sum=correct+help+unknown;document.getElementById('questionStats').innerHTML=[['Réussies seul',correct,'var(--green)'],['Avec aide',help,'var(--yellow)'],['Non su',unknown,'var(--red)']].map(([l,v,col])=>`<div class="list-row"><div class="grow">${l}</div><b style="color:${col}">${v}</b><span class="small">${sum?Math.round(v/sum*100):0}%</span></div>`).join('')+`<div class="progress" style="display:flex;margin-top:12px"><span style="width:${sum?correct/sum*100:0}%;background:var(--green)"></span><span style="width:${sum?help/sum*100:0}%;background:var(--yellow)"></span><span style="width:${sum?unknown/sum*100:0}%;background:var(--red)"></span></div>`;document.getElementById('courseStats').innerHTML=data.subjects.map(s=>{let arr=data.courses.filter(c=>c.subject===s.id),done=arr.filter(c=>c.status==='done').length;return `<div class="subject-row"><div class="grow"><b>${esc(s.name)}</b><div class="small">${done} maîtrisés · ${arr.length-done} restants ou à réviser</div></div><b>${arr.length?Math.round(done/arr.length*100):0}%</b></div>`}).join('')}
+
+// Vue hebdomadaire : les plans sont indépendants du journal réel.
+let weekOffset=0;
+function weekStart(offset=weekOffset){let d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+offset*7);return d}
+function isoLocal(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+
+function mondayISO(){return isoLocal(weekStart())}
+function renderWeekGoals(){
+ let wk=mondayISO(), goals=data.weekGoals.filter(g=>g.week===wk);
+ document.getElementById('weekGoalsList').innerHTML=goals.length?goals.map(g=>`<div class="list-row"><input type="checkbox" style="width:auto" data-weekgoal="${g.id}" ${g.done?'checked':''}><div class="grow"><b style="${g.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(g.title)}</b><div class="small">${esc(subjectName(g.subject))}${g.parent?` · Objectif trimestriel : ${esc(data.goals.find(x=>x.id===g.parent)?.title||'Objectif supprimé')}`:''}</div></div><button class="textbtn" data-weekgoal-del="${g.id}">Supprimer</button></div>`).join(''):'<div class="empty">Aucun objectif hebdomadaire défini. Ajoute ici les résultats que tu veux atteindre cette semaine.</div>';
+ let sel=document.getElementById('weekGoalParent'),old=sel.value;
+ sel.innerHTML='<option value="">Aucun lien</option>'+data.goals.map(g=>`<option value="${g.id}">${esc(g.title)}</option>`).join('');
+ if([...sel.options].some(o=>o.value===old))sel.value=old;
+}
+document.getElementById('weekGoalForm').onsubmit=e=>{e.preventDefault();let title=document.getElementById('weekGoalTitle').value.trim();if(!title)return;data.weekGoals.push({id:uid(),week:mondayISO(),title,subject:document.getElementById('weekGoalSubject').value,parent:document.getElementById('weekGoalParent').value,done:false});e.target.reset();save()};
+document.getElementById('weekGoalsList').addEventListener('change',e=>{let c=e.target.closest('[data-weekgoal]');if(c){let g=data.weekGoals.find(x=>x.id===c.dataset.weekgoal);if(g){g.done=c.checked;save()}}});
+document.getElementById('weekGoalsList').addEventListener('click',e=>{let d=e.target.closest('[data-weekgoal-del]');if(d)deleteItem('weekGoals',d.dataset.weekgoalDel)});
+document.getElementById('carryWeek').onclick=()=>{
+ let start=weekStart(),end=new Date(start);end.setDate(end.getDate()+6);let s=isoLocal(start),e=isoLocal(end);
+ let pending=data.plans.filter(p=>p.date>=s&&p.date<=e&&!p.done);
+ if(!pending.length){alert('Aucune tâche non terminée à reporter cette semaine.');return}
+ let added=0;
+ pending.forEach(p=>{let d=new Date(p.date+'T12:00:00');d.setDate(d.getDate()+7);let next=isoLocal(d);if(!data.plans.some(x=>x.carriedFrom===p.id&&x.date===next)){data.plans.push({...p,id:uid(),date:next,done:false,carriedFrom:p.id});added++}});
+ if(added){save();alert(`${added} tâche(s) reportée(s) à la semaine suivante. Les tâches d'origine restent dans leur semaine pour préserver l'historique.`)}else alert('Ces tâches ont déjà été reportées à la semaine suivante.')
+};
+function renderWeek(){
+ let start=weekStart(),end=new Date(start);end.setDate(end.getDate()+6);
+ let isoS=isoLocal(start),isoE=isoLocal(end);
+ document.getElementById('weekLabel').textContent=`${fmtDate(isoS)} — ${fmtDate(isoE)}`;renderWeekGoals();
+ let plans=data.plans.filter(p=>p.date>=isoS&&p.date<=isoE),sessions=data.sessions.filter(s=>s.date>=isoS&&s.date<=isoE);
+ let planned=plans.reduce((n,p)=>n+(+p.minutes||0),0),actual=hoursTotal(sessions),done=plans.filter(p=>p.done).length;
+ document.getElementById('weekPlanned').textContent=mins(planned);document.getElementById('weekActual').textContent=mins(actual);document.getElementById('weekSessions').textContent=sessions.length;document.getElementById('weekDone').textContent=`${done}/${plans.length}`;
+ let days=[];for(let i=0;i<7;i++){let d=new Date(start);d.setDate(d.getDate()+i);let date=isoLocal(d),dp=plans.filter(p=>p.date===date),ds=sessions.filter(s=>s.date===date),a=hoursTotal(ds),p=dp.reduce((n,x)=>n+x.minutes,0);days.push({date,label:d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),plans:dp,actual:a,planned:p,sessions:ds})}
+ document.getElementById('weekDays').innerHTML=days.map(day=>`<div class="card"><div class="section-head" style="margin:0 0 8px"><b style="text-transform:capitalize">${day.label}</b><span class="small">Prévu ${mins(day.planned)} · Réalisé ${mins(day.actual)}</span></div>${day.plans.length?day.plans.map(p=>`<div class="list-row"><input type="checkbox" style="width:auto" data-plan-done="${p.id}" ${p.done?'checked':''}><div class="grow"><b style="${p.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(p.title)}</b><div class="small">${esc(subjectName(p.subject))} · ${mins(p.minutes)} prévus ${p.note?'· '+esc(p.note):''}</div></div><button class="textbtn" data-plan-del="${p.id}">Supprimer</button></div>`).join(''):'<div class="small">Aucun objectif planifié.</div>'}${day.sessions.length?`<div class="small" style="margin-top:8px;color:var(--green)">Séances réelles : ${day.sessions.map(s=>`${esc(subjectName(s.subject))} ${mins(s.minutes)}`).join(' · ')}</div>`:''}</div>`).join('');
+}
+document.getElementById('weekPrev').onclick=()=>{weekOffset--;renderWeek()};
+document.getElementById('weekNext').onclick=()=>{weekOffset++;renderWeek()};
+document.getElementById('weekToday').onclick=()=>{weekOffset=0;renderWeek()};
+document.getElementById('planDate').value=isoLocal(new Date());
+document.getElementById('planForm').onsubmit=e=>{e.preventDefault();data.plans.push({id:uid(),date:document.getElementById('planDate').value,subject:document.getElementById('planSubject').value,title:document.getElementById('planTitle').value.trim(),minutes:+document.getElementById('planMinutes').value,note:document.getElementById('planNote').value,done:false});e.target.reset();document.getElementById('planDate').value=isoLocal(new Date());save()};
+document.getElementById('weekDays').addEventListener('change',e=>{let c=e.target.closest('[data-plan-done]');if(c){let p=data.plans.find(x=>x.id===c.dataset.planDone);if(p){p.done=c.checked;save()}}});
+document.getElementById('weekDays').addEventListener('click',e=>{let d=e.target.closest('[data-plan-del]');if(d)deleteItem('plans',d.dataset.planDel)});
+
+function periodStats(start,end){
+ let sessions=data.sessions.filter(s=>s.date>=start&&s.date<=end),isWholeTerm=start===data.term.start&&end===data.term.end,tasks=data.tasks.filter(t=>t.due?(t.due>=start&&t.due<=end):isWholeTerm);
+ // A task without due date is counted in the whole term but not attributed to a dated half-period.
+ let courses=data.courses.length,doneCourses=data.courses.filter(c=>c.status==='done').length;
+ return {minutes:hoursTotal(sessions),sessions:sessions.length,days:new Set(sessions.map(s=>s.date)).size,tasks:tasks.length,finished:tasks.filter(t=>t.status==='done').length,questions:tasks.reduce((n,t)=>n+t.correct+t.help+t.unknown,0),rated:tasks.filter(t=>t.rating).length,green:tasks.filter(t=>t.rating==='green').length,yellow:tasks.filter(t=>t.rating==='yellow').length,red:tasks.filter(t=>t.rating==='red').length,courses,doneCourses};
+}
+function renderPeriods(){
+ let {start,end}=data.term;
+ if(!start||!end||end<start){document.getElementById('periodDates').textContent='Dates à définir';document.getElementById('periodCards').innerHTML='<div class="empty" style="grid-column:1/-1">Renseigne les dates de début et de fin dans Programme pour activer les vues de demi-trimestre et trimestre.</div>';document.getElementById('periodTable').innerHTML='';document.getElementById('periodRatings').innerHTML='<div class="empty">Aucune période calculable.</div>';return}
+ let s=new Date(start+'T12:00:00'),e=new Date(end+'T12:00:00'),mid=new Date((s.getTime()+e.getTime())/2),midISO=isoLocal(mid),dayAfter=new Date(mid);dayAfter.setDate(dayAfter.getDate()+1);
+ let p1end=midISO,p2start=isoLocal(dayAfter);
+ let a=periodStats(start,p1end),b=periodStats(p2start,end),all=periodStats(start,end);
+ document.getElementById('periodDates').textContent=`${fmtDate(start)} → ${fmtDate(end)}`;
+ const cards=[['1er demi-trimestre',fmtDate(start)+' → '+fmtDate(p1end),a],['2e demi-trimestre',fmtDate(p2start)+' → '+fmtDate(end),b],['Trimestre entier',fmtDate(start)+' → '+fmtDate(end),all]];
+ document.getElementById('periodCards').innerHTML=cards.map(([name,dates,x])=>`<div class="card" style="background:#0e1929"><div class="small">${name}</div><div class="stat-value">${mins(x.minutes)}</div><div class="small">${x.sessions} séances · ${x.finished}/${x.tasks} travaux terminés</div><div class="progress" style="margin-top:10px"><span style="width:${x.tasks?x.finished/x.tasks*100:0}%"></span></div><div class="small" style="margin-top:8px">${dates}</div></div>`).join('');
+ const rows=[['Temps de travail',...cards.map(x=>mins(x[2].minutes))],['Séances enregistrées',...cards.map(x=>x[2].sessions)],['Jours travaillés',...cards.map(x=>x[2].days)],['Travaux terminés',...cards.map(x=>`${x[2].finished}/${x[2].tasks}`)],['Questions classées',...cards.map(x=>x[2].questions)],['Cours maîtrisés (état actuel)',...cards.map(x=>`${x[2].doneCourses}/${x[2].courses}`)]];
+ document.getElementById('periodTable').innerHTML=rows.map(r=>`<tr>${r.map((v,i)=>`<td>${i===0?'<b>'+v+'</b>':v}</td>`).join('')}</tr>`).join('');
+ document.getElementById('periodRatings').innerHTML=`<div class="grid three">${[['Vert · Impeccable',all.green,'green'],['Jaune · Pas mal à bien',all.yellow,'yellow'],['Rouge · À améliorer',all.red,'red']].map(([l,v,c])=>`<div><span class="pill ${c}">${l}</span><div class="stat-value">${v}</div></div>`).join('')}</div><p class="small">Évaluations attribuées manuellement par toi aux TD, DM, DS et problèmes. Les travaux sans couleur sont exclus de ces comptes. ${all.rated} travaux évalués sur ${all.tasks} travaux de la période.</p>`;
+}
+
+function renderAll(){setOptions('courseFilter',true);setOptions('taskSubjectFilter',true);setOptions('sessionSubject');setOptions('eventSubject');setOptions('planSubject');setOptions('weekGoalSubject');renderDashboard();renderProgramme();renderCourses();renderTasks();renderSessions();renderEvents();renderStats();renderWeek();renderPeriods()}
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mpsi-academic-os-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.subjects||!x.sessions)throw Error();if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){data=x;save();alert('Sauvegarde restaurée.')}}catch(err){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f);e.target.value=''};
+let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.getElementById('installBtn').hidden=false});document.getElementById('installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById('installBtn').hidden=true}else alert('Sur iPhone : Safari → Partager → Sur l’écran d’accueil. Sur Android : menu du navigateur → Installer l’application.')};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+renderAll();
+</script>
+</body></html>
